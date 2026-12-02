@@ -1,0 +1,5 @@
+download/
+deploy/public/
+__pycache__/
+.DS_Store
+*.log

@@ -1,0 +1,40 @@
+name: Sync site files from the live site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the live site files
+        run: |
+          set -euo pipefail
+          base="https://heera-fab-llp-qnxz8r.freebuff.site"
+          mkdir -p assets/img
+          for f in index.html styles.css main.js robots.txt sitemap.xml; do
+            curl -fsSL "$base/$f" -o "$f"
+          done
+          for img in hero giza superfine satin realmadrid filafil; do
+            curl -fsSL "$base/assets/img/$img.jpg" -o "assets/img/$img.jpg"
+          done
+          ls -l index.html styles.css main.js robots.txt sitemap.xml assets/img
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html styles.css main.js robots.txt sitemap.xml assets/img
+          if git diff --cached --quiet; then
+            echo "Already up to date."
+          else
+            git commit -m "Sync site files from the live site"
+            git push
+          fi
